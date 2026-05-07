@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Manual Maestro VV Canarias 2026</title>
+    
+    <!-- Scripts de Estilo -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&family=Lexend:wght@400;700;800&display=swap');
+        
+        :root {
+            --canarias-blue: #0081C9;
+            --canarias-yellow: #FFCE00;
+        }
+
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background-color: #f8fafc;
+            color: #0f172a;
+            overscroll-behavior-y: contain; /* Evita el refresco accidental al deslizar */
+        }
+
+        h1, h2, h3, .font-lexend { font-family: 'Lexend', sans-serif; }
+
+        /* Estilos Sidebar Móvil */
+        #sidebar {
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .sidebar-item {
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            width: 100%;
+            padding: 0.875rem 1rem;
+            border-radius: 0.75rem;
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: #475569;
+        }
+
+        .sidebar-item.active {
+            background-color: #eff6ff;
+            color: var(--canarias-blue);
+        }
+
+        .section-content { display: none; }
+        .section-content.active { display: block; animation: fadeIn 0.3s ease-out; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Inputs específicos para móviles */
+        input[type="number"], input[type="text"] {
+            font-size: 16px !important; /* Evita el zoom automático en iOS */
+        }
+
+        .card-shadow {
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px -1px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+<body class="flex flex-col md:flex-row min-h-screen">
+
+    <!-- BARRA SUPERIOR MÓVIL (Solo visible en celular/tablet) -->
+    <div class="md:hidden bg-white border-b border-slate-200 sticky top-0 z-50 px-4 py-3 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+            <div class="w-7 h-7 rounded bg-blue-600 flex flex-col overflow-hidden">
+                <div class="h-1/3 bg-white"></div>
+                <div class="h-1/3 bg-blue-600"></div>
+                <div class="h-1/3 bg-yellow-400"></div>
+            </div>
+            <span class="font-bold text-sm tracking-tight">VV CANARIAS 2026</span>
+        </div>
+        <button onclick="toggleSidebar()" class="p-2 text-slate-600 active:bg-slate-100 rounded-lg">
+            <i class="fa-solid fa-bars-staggered text-xl"></i>
+        </button>
+    </div>
+
+    <!-- OVERLAY (Sombra oscura cuando el menú está abierto en móvil) -->
+    <div id="overlay" onclick="toggleSidebar()" class="fixed inset-0 bg-slate-900/40 z-[60] hidden backdrop-blur-sm"></div>
+
+    <!-- SIDEBAR (Menú lateral) -->
+    <aside id="sidebar" class="fixed md:sticky top-0 left-0 h-screen w-[280px] bg-white border-r border-slate-200 z-[70] -translate-x-full md:translate-x-0 overflow-y-auto">
+        <div class="p-6">
+            <!-- Logo Desktop -->
+            <div class="hidden md:flex items-center gap-3 mb-8">
+                <div class="w-9 h-9 rounded-lg flex flex-col overflow-hidden shadow-sm">
+                    <div class="h-1/3 bg-white"></div>
+                    <div class="h-1/3 bg-blue-600"></div>
+                    <div class="h-1/3 bg-yellow-400"></div>
+                </div>
+                <span class="text-lg font-black tracking-tighter">VV CANARIAS</span>
+            </div>
+
+            <nav class="space-y-1">
+                <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest px-2 mb-3">Navegación</p>
+                <button onclick="switchTab('inicio')" id="nav-inicio" class="sidebar-item active">
+                    <i class="fa-solid fa-house w-6 text-center mr-2"></i> Inicio
+                </button>
+                <button onclick="switchTab('legal')" id="nav-legal" class="sidebar-item">
+                    <i class="fa-solid fa-scale-balanced w-6 text-center mr-2"></i> Legal & Decreto
+                </button>
+                <button onclick="switchTab('calc-amort')" id="nav-calc-amort" class="sidebar-item">
+                    <i class="fa-solid fa-calculator w-6 text-center mr-2"></i> Calculadora Amort.
+                </button>
+                <button onclick="switchTab('roi')" id="nav-roi" class="sidebar-item">
+                    <i class="fa-solid fa-chart-line w-6 text-center mr-2"></i> Analizador ROI
+                </button>
+                <button onclick="switchTab('academia')" id="nav-academia" class="sidebar-item">
+                    <i class="fa-solid fa-video w-6 text-center mr-2"></i> Academia
+                </button>
+            </nav>
+
+            <div class="mt-10 p-4 bg-slate-50 border border-slate-100 rounded-2xl">
+                <p class="text-xs font-bold text-slate-700 mb-1">Soporte Directo</p>
+                <p class="text-[10px] text-slate-500 mb-3 leading-tight">Acceso a asesores expertos en IGIC y VV Canarias.</p>
+                <a href="#" class="block w-full py-2 bg-blue-600 text-white text-center text-[10px] font-bold rounded-lg shadow-md shadow-blue-100 uppercase tracking-wider">Contactar</a>
+            </div>
+        </div>
+    </aside>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="flex-1 w-full relative">
+        
+        <!-- PESTAÑA: INICIO -->
+        <section id="tab-inicio" class="section-content active p-4 md:p-10 lg:p-16">
+            <div class="max-w-4xl mx-auto py-8 md:py-12">
+                <div class="inline-flex items-center gap-2 px-3 py-1 bg-yellow-100 text-yellow-800 rounded-full text-[10px] font-bold mb-6">
+                    <i class="fa-solid fa-star"></i> VERSIÓN CANARIAS 2026
+                </div>
+                <h1 class="text-3xl md:text-5xl lg:text-6xl font-black text-slate-900 leading-tight mb-6">
+                    Gestión Maestra para <br><span class="text-blue-600">Propietarios VV.</span>
+                </h1>
+                <p class="text-slate-500 text-base md:text-lg mb-10 max-w-2xl">Todo lo que necesitas para gestionar tu Vivienda Vacacional desde un solo lugar. Optimizado para móvil y tablet.</p>
+                
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                    <div class="p-4 bg-white rounded-2xl border border-slate-100 card-shadow text-center">
+                        <span class="block text-2xl font-black text-blue-600">7%</span>
+                        <span class="text-[9px] font-bold text-slate-400 uppercase">IGIC</span>
+                    </div>
+                    <div class="p-4 bg-white rounded-2xl border border-slate-100 card-shadow text-center">
+                        <span class="block text-2xl font-black text-blue-600">3%</span>
+                        <span class="text-[9px] font-bold text-slate-400 uppercase">Amort. IRPF</span>
+                    </div>
+                    <div class="p-4 bg-white rounded-2xl border border-slate-100 card-shadow text-center">
+                        <span class="block text-2xl font-black text-blue-600">24h</span>
+                        <span class="text-[9px] font-bold text-slate-400 uppercase">Seguridad</span>
+                    </div>
+                    <div class="p-4 bg-white rounded-2xl border border-slate-100 card-shadow text-center">
+                        <span class="block text-2xl font-black text-blue-600">10%</span>
+                        <span class="text-[9px] font-bold text-slate-400 uppercase">Muebles</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PESTAÑA: LEGAL -->
+        <section id="tab-legal" class="section-content p-4 md:p-10">
+            <div class="max-w-4xl mx-auto">
+                <div class="bg-red-50 border border-red-100 p-5 rounded-2xl mb-8 flex gap-4 items-center">
+                    <div class="w-12 h-12 bg-red-600 text-white rounded-xl flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-gavel text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-red-900 leading-none mb-1">ALERTA NUEVO DECRETO</h3>
+                        <p class="text-xs text-red-700">A partir de 2026, los ayuntamientos tienen potestad para denegar licencias en zonas saturadas.</p>
+                    </div>
+                </div>
+                
+                <div class="grid gap-6">
+                    <div class="bg-white p-6 rounded-3xl border border-slate-200 card-shadow">
+                        <h3 class="font-black text-lg mb-4">Obligaciones Críticas</h3>
+                        <ul class="space-y-4">
+                            <li class="flex gap-3 text-sm">
+                                <i class="fa-solid fa-circle-check text-blue-600 mt-1"></i>
+                                <span><strong>Placa Oficial:</strong> Debe estar instalada en el exterior de la vivienda con el código de registro.</span>
+                            </li>
+                            <li class="flex gap-3 text-sm">
+                                <i class="fa-solid fa-circle-check text-blue-600 mt-1"></i>
+                                <span><strong>Registro de Viajeros:</strong> Envío obligatorio a Hospedajes (Webpol/Guardia Civil) en menos de 24h.</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PESTAÑA: CALCULADOR AMORTIZACIÓN -->
+        <section id="tab-calc-amort" class="section-content p-4 md:p-10">
+            <div class="max-w-5xl mx-auto">
+                <div class="mb-8">
+                    <h2 class="text-2xl md:text-3xl font-black mb-2">Simulador de Amortización</h2>
+                    <p class="text-xs text-slate-500">Calcula cuánto puedes descontar de tus impuestos por el desgaste del inmueble.</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="lg:col-span-2 space-y-6">
+                        <div class="bg-white p-6 md:p-8 rounded-3xl border border-slate-200 card-shadow">
+                            <div class="space-y-6">
+                                <div>
+                                    <label class="block text-[10px] font-bold text-slate-400 uppercase mb-2">Coste de Adquisición (€)</label>
+                                    <input type="number" id="am-coste" value="250000" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-4 text-xl font-black outline-none focus:ring-2 focus:ring-blue-600" oninput="calcAmort()">
+                                </div>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    <div>
+                                        <label class="block text-[10px] font-bold text-slate-400 uppercase mb-2">Valor Construcción (%)</label>
+                                        <input type="range" id="am-porcentaje" min="1" max="100" value="80" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-blue-600" oninput="calcAmort()">
+                                        <div class="text-right text-xs font-bold text-blue-600 mt-1" id="am-pct-val">80%</div>
+                                    </div>
+                                    <div>
+                                        <label class="block text-[10px] font-bold text-slate-400 uppercase mb-2">Días Alquilados/Año</label>
+                                        <input type="range" id="am-dias" min="1" max="365" value="210" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-blue-600" oninput="calcAmort()">
+                                        <div class="text-right text-xs font-bold text-blue-600 mt-1" id="am-dias-val">210 Días</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-blue-600 rounded-[2.5rem] p-8 text-white flex flex-col justify-center items-center shadow-xl shadow-blue-200">
+                        <p class="text-[10px] font-bold text-blue-200 uppercase tracking-widest mb-2">Deducción Estimada</p>
+                        <div class="text-4xl md:text-5xl font-black mb-4" id="am-resultado">0,00€</div>
+                        <p class="text-[10px] text-blue-100 text-center leading-relaxed">Este es el importe que reducirá tu base imponible en el IRPF anual.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PESTAÑA: ROI -->
+        <section id="tab-roi" class="section-content p-4 md:p-10">
+            <div class="max-w-4xl mx-auto">
+                <h2 class="text-2xl font-black mb-6">Analizador ROI (Retorno)</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="bg-white p-6 rounded-3xl border border-slate-200">
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-400 mb-1">Inversión Total (€)</label>
+                                <input type="number" id="roi-inv" value="280000" class="w-full bg-slate-50 p-3 rounded-xl border border-slate-200" oninput="runROI()">
+                            </div>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-[10px] font-bold text-slate-400 mb-1">Ingresos Brutos/Año</label>
+                                    <input type="number" id="roi-ing" value="38000" class="w-full bg-slate-50 p-3 rounded-xl border border-slate-200" oninput="runROI()">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold text-slate-400 mb-1">Gastos (Luz, Limp, IBI...)</label>
+                                    <input type="number" id="roi-gas" value="12000" class="w-full bg-slate-50 p-3 rounded-xl border border-slate-200" oninput="runROI()">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-slate-900 rounded-3xl p-8 text-white">
+                        <div class="text-center md:text-left mb-6">
+                            <p class="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-1">Rentabilidad Neta</p>
+                            <h4 class="text-5xl font-black text-emerald-400" id="roi-res-pct">9.3%</h4>
+                        </div>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="p-3 bg-slate-800 rounded-2xl text-center">
+                                <p class="text-[9px] text-slate-500 mb-1">Cashflow Neto</p>
+                                <span class="font-bold text-white text-sm" id="roi-res-cash">26.000€</span>
+                            </div>
+                            <div class="p-3 bg-slate-800 rounded-2xl text-center">
+                                <p class="text-[9px] text-slate-500 mb-1">Recuperación</p>
+                                <span class="font-bold text-white text-sm" id="roi-res-year">10.7 Años</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PESTAÑA: ACADEMIA -->
+        <section id="tab-academia" class="section-content p-4 md:p-10">
+            <div class="max-w-4xl mx-auto">
+                <h2 class="text-2xl font-black mb-8">Video Academia</h2>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                    <div class="group cursor-pointer">
+                        <div class="aspect-video bg-slate-800 rounded-2xl relative overflow-hidden mb-3">
+                            <img src="https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&q=80&w=600" class="w-full h-full object-cover opacity-50 group-hover:scale-105 transition-transform duration-500">
+                            <div class="absolute inset-0 flex items-center justify-center">
+                                <div class="w-14 h-14 bg-white/20 backdrop-blur-md rounded-full flex items-center justify-center border border-white/30">
+                                    <i class="fa-solid fa-play text-white text-xl ml-1"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <h4 class="font-bold text-slate-800 group-hover:text-blue-600 transition-colors">Cómo liquidar el IGIC Trimestral (Mod. 420)</h4>
+                        <p class="text-xs text-slate-500">Tutorial de 12 minutos para administradores.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // FUNCIÓN: Abrir/Cerrar menú en móvil
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('overlay');
+            const isOpen = sidebar.classList.contains('translate-x-0');
+
+            if (isOpen) {
+                sidebar.classList.remove('translate-x-0');
+                sidebar.classList.add('-translate-x-full');
+                overlay.classList.add('hidden');
+                document.body.classList.remove('overflow-hidden');
+            } else {
+                sidebar.classList.remove('-translate-x-full');
+                sidebar.classList.add('translate-x-0');
+                overlay.classList.remove('hidden');
+                document.body.classList.add('overflow-hidden');
+            }
+        }
+
+        // FUNCIÓN: Cambiar de pestaña
+        function switchTab(tabId) {
+            // En móvil, cerramos el menú al hacer clic
+            if (window.innerWidth < 768) {
+                toggleSidebar();
+            }
+
+            // Ocultar todas las secciones
+            document.querySelectorAll('.section-content').forEach(el => {
+                el.classList.remove('active');
+            });
+            
+            // Desactivar todos los botones del menú
+            document.querySelectorAll('.sidebar-item').forEach(el => {
+                el.classList.remove('active');
+            });
+
+            // Mostrar la sección seleccionada
+            document.getElementById('tab-' + tabId).classList.add('active');
+            document.getElementById('nav-' + tabId).classList.add('active');
+
+            // Volver arriba de la página
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // CALCULADORA AMORTIZACIÓN
+        function calcAmort() {
+            const coste = parseFloat(document.getElementById('am-coste').value) || 0;
+            const pct = parseInt(document.getElementById('am-porcentaje').value) || 0;
+            const dias = parseInt(document.getElementById('am-dias').value) || 0;
+
+            document.getElementById('am-pct-val').innerText = pct + "%";
+            document.getElementById('am-dias-val').innerText = dias + " Días";
+
+            // Cálculo: (Coste x %Construcción) x 3% anual / 365 días x días explotación
+            const base = coste * (pct / 100);
+            const anual = base * 0.03;
+            const final = (anual / 365) * dias;
+
+            document.getElementById('am-resultado').innerText = final.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + "€";
+        }
+
+        // CALCULADORA ROI
+        function runROI() {
+            const inv = parseFloat(document.getElementById('roi-inv').value) || 0;
+            const ing = parseFloat(document.getElementById('roi-ing').value) || 0;
+            const gas = parseFloat(document.getElementById('roi-gas').value) || 0;
+
+            const neto = ing - gas;
+            const roi = inv > 0 ? (neto / inv) * 100 : 0;
+            const years = neto > 0 ? (inv / neto) : 0;
+
+            document.getElementById('roi-res-pct').innerText = roi.toFixed(1) + "%";
+            document.getElementById('roi-res-cash').innerText = neto.toLocaleString('es-ES') + "€";
+            document.getElementById('roi-res-year').innerText = years.toFixed(1) + " Años";
+        }
+
+        // Cargar cálculos al inicio
+        window.onload = function() {
+            calcAmort();
+            runROI();
+        };
+    </script>
+</body>
+</html>
